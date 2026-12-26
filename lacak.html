@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lacak Cucian - Magpie Holdings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/lacak.css">
+<link rel="stylesheet" href="/css/tema.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>Lacak Cucian</h2>
+  <p class="mu">Masukkan Nomor Nota yang tertera pada struk Anda.</p>
+  
+  <input type="text" id="nota" placeholder="Cth: TRX-261204-001-AB3XK9PQ" onkeydown="if(event.key==='Enter')lacak()">
+  <button class="btn" onclick="lacak()">Cek Status</button>
+
+  <div id="result">
+    <h3 style="margin:0 0 4px; font-size:16px;" id="custName"></h3>
+    <div style="font-size:12px; color:var(--mu);" id="orderDate"></div>
+    <div class="hint" id="eta" style="margin-top:12px;display:none"></div>
+    
+    <div class="timeline" id="timeline"></div>
+    <div id="items" style="margin-top:18px;font-size:13px"></div>
+    <p style="margin:14px 0 0;font-size:11px;color:var(--mu);text-align:center">Status diperbarui otomatis.</p>
+  </div>
+  
+  <div id="error" style="color:#e11d48; text-align:center; margin-top:16px; font-weight:bold; font-size:13px; display:none;">Nota tidak ditemukan. Periksa kembali.</div>
+</div>
+
+<script type="module" src="/js/lacak.js"></script>
+</body>
+</html>
