@@ -466,12 +466,13 @@ const tglNota=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('i
 function findNota(no){return ST_().orders.find(x=>x.no===no)||window.notaCloud.find(x=>x.no===no)}
 function notaGabung(){const m=new Map();window.notaCloud.forEach(o=>m.set(o.no,o));ST_().orders.forEach(o=>m.set(o.no,o));
  return Array.from(m.values()).sort((a,b)=>new Date(b.date)-new Date(a.date))}
+let notaSt='';
 function notaList(){
  const q=notaQ.trim().toLowerCase();let a=notaGabung();
  if(q)a=a.filter(o=>String(o.no||'').toLowerCase().includes(q)||String(o.cust||'').toLowerCase().includes(q)||String(o.wa||'').includes(q));
- if(notaPiu)a=a.filter(o=>sisaOf(o)>0);const tot=a.length;if(!notaAll_&&!q)a=a.slice(0,20);
+ if(notaPiu)a=a.filter(o=>sisaOf(o)>0);const sts=[...new Set(notaGabung().map(o=>o.st).filter(Boolean))];if(notaSt)a=a.filter(o=>o.st===notaSt);const chips='<div class="chips">'+['',...sts].map(x=>`<button class="${notaSt===x?'on':''}" data-s="${esc(x)}" onclick="notaSt=this.dataset.s;nCari()">${esc(x||'Semua')}</button>`).join('')+'</div>';const tot=a.length;if(!notaAll_&&!q)a=a.slice(0,20);
  const h=a.map(o=>`<div class="card" style="padding:12px 14px"><div class="row" style="border:0;padding:0"><div data-no="${esc(o.no)}" onclick="detail(this.dataset.no)" style="cursor:pointer"><b>${esc(o.no)}</b><div class="mu">${esc(o.cust)} · ${rp(+o.total||0)} · ${esc(tglNota(o.date))}${sisaOf(o)>0?' · <b style="color:var(--rd)">Sisa '+rp(sisaOf(o))+'</b>':''}</div></div><button class="sm ${o.st==='Diambil'?'lt':'dk'}" data-no="${esc(o.no)}" onclick="nxt(this.dataset.no)">${esc(o.st)}${o.st==='Diambil'?'':' ›'}</button></div></div>`).join('');
- return (h||'<p class="mu">'+(q?'Nota tidak ditemukan.':'Belum ada nota.')+'</p>')+(!q&&!notaAll_&&tot>20?`<button class="b lt" onclick="notaAll_=true;nCari()">Tampilkan semua (${tot})</button>`:'')}
+ return chips+(h||'<p class="mu">'+(q?'Nota tidak ditemukan.':'Belum ada nota.')+'</p>')+(!q&&!notaAll_&&tot>20?`<button class="b lt" onclick="notaAll_=true;nCari()">Tampilkan semua (${tot})</button>`:'')}
 function notaBar(){return `<input id="nq" placeholder="Cari nota (nama / nomor / WA)" value="${esc(notaQ)}" oninput="notaQ=this.value;nCari()"><p class="mu" id="nst" style="margin:6px 0 10px">${esc(notaState)}</p>`}
 function nCari(){const e=$('nlist');if(e)e.innerHTML=notaList()}
 async function notaSync(force){
@@ -552,7 +553,7 @@ function render(){
  
  // Badge notifikasi merah kalau ada pesanan web
  const wn = (window.webOrders || []).length;
- const webBadge = `<span id="wb" style="background:red;color:white;border-radius:50%;padding:1px 6px;font-size:10px;margin-left:4px;display:${wn ? 'inline' : 'none'}">${wn}</span>`;
+ const webBadge = `<span id="wb" style="background:var(--rd);color:#fff;border-radius:50%;padding:1px 6px;font-size:10px;margin-left:4px;display:${wn ? 'inline' : 'none'}">${wn}</span>`;
 
  const body={dash,webOrder,kasir,uang,kary,set,admin}[window.tab]();
  $('app').innerHTML=`<div class="top"><i>M</i><div>${esc(s.name)}<small>${U.role} (${U.store})</small></div><button class="sm red" onclick="logout()">Keluar</button></div>${banner()}${body}

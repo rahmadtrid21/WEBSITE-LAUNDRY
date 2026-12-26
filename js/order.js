@@ -36,6 +36,10 @@ const slotsFor = k => k === dkey(new Date()) ? SLOTS.filter(s => parseInt(s.spli
 const OPEN_DAYS = DAYS.filter(d => slotsFor(dkey(d)).length);
 const f = { step: 1, mode: 'jemput', date: dkey(OPEN_DAYS[0]), slot: slotsFor(dkey(OPEN_DAYS[0]))[0], cust: '', wa: '', addr: '', note: '' };
 let busy = false;
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const keep = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} };
+const me = load('cs_me');
+if (me) Object.assign(f, { cust: me.cust || '', wa: me.wa || '', addr: me.addr || '', remember: true });
 
 const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -79,6 +83,7 @@ function step2() {
     <label for="cust">Nama *</label><input id="cust" data-f="cust" maxlength="100" autocomplete="name" value="${esc(f.cust)}">
     <label for="wa">No. WhatsApp *</label><input id="wa" data-f="wa" type="tel" inputmode="tel" maxlength="20" placeholder="08..." autocomplete="tel" value="${esc(f.wa)}">
     <label for="note">Catatan (opsional)</label><textarea id="note" data-f="note" maxlength="150" placeholder="Cth: tolong dipisah baju putih">${esc(f.note)}</textarea>
+    <label class="cek"><input type="checkbox" id="rm" ${f.remember ? 'checked' : ''}> Ingat nama, nomor, dan alamat di HP ini</label>
     <div class="err" id="err"></div></div>
   <div class="dock"><div class="in">${sumBox()}<button class="btn alt" id="back" type="button">Kembali</button><button class="btn" id="next" type="button">Lanjut</button></div></div>`;
 }
@@ -151,6 +156,8 @@ async function submit() {
 
   try {
     await setDoc(doc(db, 'orders', no), order);
+    keep('cs_me', f.remember ? { cust: f.cust, wa: f.wa, addr: f.addr } : null);
+    keep('cs_recent', [no, ...(load('cs_recent') || [])].slice(0, 3));
     app.innerHTML = doneView(no);
     document.getElementById('cp').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(no); document.getElementById('cp').textContent = 'Tersalin'; }
@@ -172,6 +179,7 @@ if (!STORE_OK) {
   show();
   app.addEventListener('input', e => { const k = e.target.dataset.f; if (k) f[k] = e.target.value; });
   app.addEventListener('change', e => {
+    if (e.target.id === 'rm') { f.remember = e.target.checked; if (!f.remember) keep('cs_me', null); return; }
     const k = e.target.dataset.f;
     if (!k) return;
     f[k] = e.target.value;

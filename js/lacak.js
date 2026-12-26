@@ -70,6 +70,27 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebas
       : '';
   }
 
+  const KEY = 'cs_recent';
+  const recent = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const store = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
+  function showRecent() {
+    const l = recent();
+    document.getElementById('recent').innerHTML = l.length ? l.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('') + '<button type="button" data-clear>Hapus riwayat</button>' : '';
+  }
+  document.getElementById('recent').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if ('clear' in b.dataset) { store([]); return showRecent(); }
+    document.getElementById('nota').value = b.dataset.n;
+    window.lacak();
+  });
+  document.getElementById('share').addEventListener('click', async e => {
+    const url = location.origin + location.pathname + '?nota=' + encodeURIComponent(document.getElementById('nota').value.trim().toUpperCase());
+    try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link tersalin'; }
+    catch { prompt('Salin link ini:', url); }
+  });
+  showRecent();
+
   window.lacak = function() {
     const noNota = document.getElementById('nota').value.trim().toUpperCase();
     if (!noNota) return;
@@ -90,6 +111,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebas
       btn.textContent = 'Cek Status';
       if (snap.exists()) {
         render(snap.data());
+        store([noNota, ...recent().filter(n => n !== noNota)].slice(0, 3));
+        showRecent();
         resDiv.style.display = 'block';
         errDiv.style.display = 'none';
       } else {

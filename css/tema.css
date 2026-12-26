@@ -1,22 +1,32 @@
-/* Magpie Holdings: token bersama, dimuat setelah CSS halaman */
-:root{color-scheme:light;--bg:#edf0f2;--card:#fff;--tx:#10212b;--mu:#52636e;--br:#c9d2d8;--inp:#f6f8f9;--pr:#0a6375;--on:#fff;--soft:#e2eff2;--am:#9a5700;--bl:#1d5bb8;--ok:#17703a;--rd:#b42318;--r:6px;--fh:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Instrument Sans',system-ui,sans-serif;--fm:'IBM Plex Mono',ui-monospace,monospace}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10171c;--card:#172128;--tx:#e4ebef;--mu:#97a8b2;--br:#2e3d47;--inp:#121b21;--pr:#5fc0d0;--on:#08191e;--soft:#1b333a;--am:#e8a94c;--bl:#7fabf0;--ok:#62c68a;--rd:#f0827a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#10171c;--card:#172128;--tx:#e4ebef;--mu:#97a8b2;--br:#2e3d47;--inp:#121b21;--pr:#5fc0d0;--on:#08191e;--soft:#1b333a;--am:#e8a94c;--bl:#7fabf0;--ok:#62c68a;--rd:#f0827a}
+/* Token bersama, dimuat setelah CSS halaman */
+:root{color-scheme:light;--bg:#f3f6f8;--card:#fcfdfd;--tx:#10283f;--mu:#566878;--br:#dde5ea;--br2:#c2ced6;--pr:#175a88;--on:#fcfdfd;--soft:#e6f2f7;--am:#8a5300;--ok:#19704a;--rd:#a8322a;--r:10px;--t:180ms cubic-bezier(.22,1,.36,1);--fh:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Instrument Sans',system-ui,sans-serif;--fm:'IBM Plex Mono',ui-monospace,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d151d;--card:#131e28;--tx:#e6eef3;--mu:#93a6b4;--br:#22323f;--br2:#38505f;--pr:#5cc4da;--on:#06141c;--soft:#173040;--am:#e0a85a;--ok:#6cc39a;--rd:#ea877f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d151d;--card:#131e28;--tx:#e6eef3;--mu:#93a6b4;--br:#22323f;--br2:#38505f;--pr:#5cc4da;--on:#06141c;--soft:#173040;--am:#e0a85a;--ok:#6cc39a;--rd:#ea877f}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 var(--fb)}
-h2,h3{font-family:var(--fh);letter-spacing:-.01em;margin:0 0 6px}h2{font-size:22px}h3{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 var(--fb);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h2,h3{font-family:var(--fh);letter-spacing:-.015em;margin:0 0 8px;font-weight:700}h2{font-size:22px}h3{font-size:16px}
 .mu{color:var(--mu);font-size:13px}
 .card{background:var(--card);border:1px solid var(--br);border-radius:var(--r);padding:16px;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;min-height:46px;padding:10px 12px;background:var(--inp);color:var(--tx);border:1px solid var(--br);border-radius:var(--r);font:16px var(--fb)}
-button,.btn{min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:var(--r);font:600 14px var(--fb);cursor:pointer}
-:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;padding:12px;background:var(--card);color:var(--tx);border:1px solid var(--br2);border-radius:var(--r);font:16px var(--fb);font-variant-numeric:tabular-nums;transition:border-color var(--t),box-shadow var(--t)}
+input:hover,select:hover,textarea:hover{border-color:var(--mu)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 20%,transparent)}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:var(--r);font:600 14px var(--fb);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color var(--t),border-color var(--t),opacity var(--t),transform var(--t)}
+button:hover,.btn:hover{opacity:.88}button:active,.btn:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 .b,.btn{background:var(--pr);color:var(--on)}
-.lt,.b.lt,.btn.alt{background:var(--soft);color:var(--pr);border-color:var(--br)}
-.red,.b.red{background:var(--rd);color:var(--card)}
+.lt,.b.lt,.btn.alt{background:var(--card);color:var(--tx);border-color:var(--br2)}
 .dk,.b.dk{background:var(--tx);color:var(--card)}
+.red,.b.red{background:transparent;color:var(--rd);border-color:var(--br2)}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--br)}
-.pr,.num,.nota,#nota,.q span{font-family:var(--fm)}
-.pr{color:var(--pr);font-size:13px}.num.ok{color:var(--ok)}.num.rd{color:var(--rd)}
-.q{display:flex;align-items:center;gap:8px}.q button{width:44px;padding:0;font-size:20px;background:var(--soft);color:var(--pr);border-color:var(--br)}.q span{min-width:22px;text-align:center}
+.kv>:last-child{text-align:right}
+.pr,.num,.nota,#nota{font-family:var(--fm)}
+.pr{color:var(--mu);font-size:13px}.num.ok{color:var(--ok)}.num.rd{color:var(--rd)}
+.q{display:flex;align-items:center;gap:8px}.q button{width:44px;padding:0;font-size:20px;background:var(--card);color:var(--tx);border-color:var(--br2)}.q span,.q b{min-width:24px;text-align:center;font-family:var(--fm)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Logo Magpie Holdings */
+.top i,.logo i{font-size:0;background:url(/img/logo.svg) center/contain no-repeat}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.top i,.logo i){background-color:#f7f7f7;background-size:84%}}
+:root[data-theme=dark] :is(.top i,.logo i){background-color:#f7f7f7;background-size:84%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}.chips button{flex:none;width:auto;min-height:44px;margin:0;font-size:13px;background:var(--card);color:var(--tx);border-color:var(--br2)}.chips button.on{background:var(--tx);color:var(--card)}
