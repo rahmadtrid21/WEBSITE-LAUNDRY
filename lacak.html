@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d151d" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Lacak status cucian Anda secara real-time menggunakan nomor nota dari Magpie Holdings.">
+<meta name="theme-color" content="#f1f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b131b" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="/img/logo.svg">
 <title>Lacak Cucian - Magpie Holdings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,29 +13,53 @@
 <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
+<main class="wrap">
+  <header class="p-head">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <b>Magpie Holdings</b>
+        <span>Lacak status cucian</span>
+      </div>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Ganti tema"></button>
+  </header>
 
-<div class="card">
-  <h2>Lacak Cucian</h2>
-  <label for="nota">Nomor nota di struk Anda</label>
-  
-  <input type="text" id="nota" placeholder="Cth: TRX-261204-001-AB3XK9PQ" onkeydown="if(event.key==='Enter')lacak()">
-  <button class="btn" onclick="lacak()">Cek Status</button>
-  <div class="chips" id="recent"></div>
+  <section class="card search-card">
+    <h1>Lacak Cucian</h1>
+    <label for="nota">Nomor nota di struk Anda</label>
+    <input type="text" id="nota" placeholder="Cth: TRX-261204-001-AB3XK9PQ" autocomplete="off" onkeydown="if(event.key==='Enter')lacak()">
+    <button type="button" class="btn" id="cekBtn" onclick="lacak()">Cek Status</button>
+    <div class="chips" id="recent"></div>
+  </section>
 
-  <div id="result">
-    <h3 id="custName"></h3>
-    <div id="orderDate"></div>
+  <section id="result" aria-live="polite">
+    <div class="res-head">
+      <div>
+        <h3 id="custName"></h3>
+        <div id="orderDate"></div>
+      </div>
+      <span class="st-pill" id="stPill"></span>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta"><span>Progres pengerjaan</span><b id="progPct">0%</b></div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+
     <div id="eta" style="display:none"></div>
-    
+
     <div class="timeline" id="timeline"></div>
     <button type="button" class="lt" id="share">Salin link lacak</button>
     <div id="items"></div>
-    <p class="mu">Status diperbarui otomatis.</p>
-  </div>
-  
+    <p class="live-note"><span class="live-dot" aria-hidden="true"></span>Status diperbarui otomatis secara real-time.</p>
+  </section>
+
   <div id="error" role="alert"><b>Nota tidak ditemukan.</b><br>Cocokkan setiap huruf dan angka dengan struk. Jika masih gagal, hubungi laundry Anda.</div>
-  <div id="empty" class="mu">Contoh: TRX-261204-001-AB3XK9PQ. Pesanan online diawali WEB-.</div>
-</div>
+  <div id="empty" class="mu">Contoh format: <span class="num">TRX-261204-001-AB3XK9PQ</span>.<br>Pesanan online diawali <span class="num">WEB-</span>.</div>
+
+  <p class="foot-links">CleanSync · Magpie Holdings</p>
+</main>
 
 <script type="module" src="/js/lacak.js"></script>
 </body>

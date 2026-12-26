@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCpiMAhs8JMy9SC6TXIuEdEh4slqR-54iE",
@@ -10,6 +10,21 @@ const firebaseConfig = {
   appId: "1:318366220301:web:3a081a9825e4471630d544"
 };
 const db = getFirestore(initializeApp(firebaseConfig));
+
+// Tema terang / gelap
+const THEME_KEY = 'cs_theme';
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+};
+const themeIcon = () => isDark()
+  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const themeBtnHTML = () => `<button type="button" class="theme-btn" data-theme-toggle title="${isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}" aria-label="${isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}">${themeIcon()}</button>`;
+try {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+} catch {}
 
 // ===== DAFTAR LAYANAN =====
 // Samakan dengan "Daftar Harga Layanan" di panel admin (menu Set).
@@ -49,75 +64,105 @@ const picked = () => SERVICES.map((s, i) => ({ n: s.n, q: cart[i] || 0, p: s.p }
 const dayOf = k => DAYS.find(d => dkey(d) === k) || DAYS[0];
 const jadwal = () => f.mode === 'jemput' ? 'Dijemput ' + dlabel(dayOf(f.date)) + ', ' + f.slot : 'Antar sendiri ke toko';
 
-const mini = () => picked().map(i => `<div class="kv"><span>${esc(i.n)} x ${i.q}</span><span>${rp(i.p * i.q)}</span></div>`).join('') || '<p class="mu">Belum ada layanan dipilih.</p>';
+const mini = () => picked().map(i => `<div class="kv"><span>${esc(i.n)} × ${i.q}</span><span class="num">${rp(i.p * i.q)}</span></div>`).join('') || '<p class="mu" style="margin:0 0 8px">Belum ada layanan dipilih.</p>';
 const sumBox = () => `<div><div id="sum">${mini()}</div><div class="mu">Perkiraan total</div><b id="tot">${rp(total())}</b></div>`;
+
+function topBar(sub) {
+  return `<header class="p-head">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div><b>Order Laundry</b><span>${esc(sub)}</span></div>
+    </div>
+    ${themeBtnHTML()}
+  </header>`;
+}
 
 function head(step) {
   const n = ['Layanan', 'Jadwal', 'Konfirmasi'];
-  return `<div class="card"><h2>Order Laundry</h2><p class="mu">Pesanan akan dikonfirmasi oleh laundry.</p></div>
-  <div class="stp">${n.map((t, i) => `<span class="${i + 1 < step ? 'dn' : i + 1 === step ? 'on' : ''}">${i + 1}. ${t}</span>`).join('')}</div>`;
+  return topBar(STORE_OK ? 'Toko ' + STORE : 'Magpie Holdings') +
+  `<div class="stp">${n.map((t, i) => `<span class="${i + 1 < step ? 'dn' : i + 1 === step ? 'on' : ''}">${i + 1}. ${t}</span>`).join('')}</div>`;
 }
 
 function step1() {
-  return head(1) + `<div class="card"><h3>Pilih Layanan</h3>
-    ${SERVICES.map((s, i) => `
-      <div class="svc">
-        <div><b>${esc(s.n)}</b><span class="pr">${rp(s.p)} / ${esc(s.u)}</span> <span class="mu">· selesai ${esc(s.e)}</span></div>
-        <div class="q"><button type="button" data-d="-1" data-i="${i}" aria-label="Kurangi">-</button><span id="q${i}">${cart[i] || 0}</span><button type="button" data-d="1" data-i="${i}" aria-label="Tambah">+</button></div>
-      </div>`).join('')}
-    <p class="mu" style="text-align:left;margin-top:8px">Jumlah Kg dihitung ulang saat cucian ditimbang, jadi total akhir bisa berbeda.</p>
+  return head(1) + `<div class="card step-anim"><h3>Pilih Layanan</h3>
+    <div class="svc-list">
+    ${SERVICES.map((s, i) => {
+      const q = cart[i] || 0;
+      return `
+      <div class="svc ${q ? 'sel' : ''}" id="svc${i}">
+        <div>
+          <b>${esc(s.n)}</b>
+          <div class="svc-sub"><span class="pr">${rp(s.p)} / ${esc(s.u)}</span><span class="eta-pill">${esc(s.e)}</span></div>
+        </div>
+        <div class="q">
+          <button type="button" data-d="-1" data-i="${i}" aria-label="Kurangi">-</button>
+          <span id="q${i}">${q}</span>
+          <button type="button" data-d="1" data-i="${i}" aria-label="Tambah">+</button>
+        </div>
+      </div>`;
+    }).join('')}
+    </div>
+    <p class="mu" style="margin:10px 0 0">Jumlah Kg dihitung ulang saat cucian ditimbang, jadi total akhir bisa berbeda.</p>
     <div class="err" id="err"></div></div>
-    <p class="mu"><a href="/lacak" style="color:var(--pr);font-weight:700;text-decoration:none">Sudah punya nota? Lacak cucian</a></p>
-    <div class="dock"><div class="in">${sumBox()}<button class="btn" id="next" type="button">Lanjut</button></div></div>`;
+    <p class="link-lacak"><a href="/lacak">Sudah punya nota? Lacak cucian →</a></p>
+    <div class="dock"><div class="in">${sumBox()}<div class="dock-acts"><button class="btn" id="next" type="button">Lanjut</button></div></div></div>`;
 }
 
 function step2() {
-  return head(2) + `<div class="card"><h3>Cucian diambil bagaimana?</h3>
-    <div class="opts"><button type="button" class="opt ${f.mode === 'jemput' ? 'on' : ''}" data-mode="jemput">Dijemput</button><button type="button" class="opt ${f.mode === 'antar' ? 'on' : ''}" data-mode="antar">Antar sendiri</button></div>
+  return head(2) + `<div class="step-anim"><div class="card"><h3>Cucian diambil bagaimana?</h3>
+    <div class="opts">
+      <button type="button" class="opt ${f.mode === 'jemput' ? 'on' : ''}" data-mode="jemput"><span>Dijemput</span><small>Kurir ke alamat Anda</small></button>
+      <button type="button" class="opt ${f.mode === 'antar' ? 'on' : ''}" data-mode="antar"><span>Antar sendiri</span><small>Datang ke toko</small></button>
+    </div>
     ${f.mode === 'jemput' ? `
       <label for="date">Tanggal jemput</label><select id="date" data-f="date">${OPEN_DAYS.map(d => `<option value="${dkey(d)}" ${f.date === dkey(d) ? 'selected' : ''}>${esc(dlabel(d))}</option>`).join('')}</select>
       <label for="slot">Jam jemput</label><select id="slot" data-f="slot">${slotsFor(f.date).map(s => `<option ${f.slot === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
-      <label for="addr">Alamat penjemputan *</label><textarea id="addr" data-f="addr" maxlength="300">${esc(f.addr)}</textarea>` : `<p class="mu" style="text-align:left;margin-top:10px">Bawa cucian langsung ke toko. Nomor nota dikirim setelah pesanan dikonfirmasi.</p>`}
+      <label for="addr">Alamat penjemputan *</label><textarea id="addr" data-f="addr" maxlength="300" placeholder="Jalan, nomor rumah, patokan...">${esc(f.addr)}</textarea>`
+      : `<p class="mu" style="margin:12px 0 0">Bawa cucian langsung ke toko. Nomor nota aktif setelah pesanan dikonfirmasi.</p>`}
   </div>
   <div class="card"><h3>Data Pemesan</h3>
-    <label for="cust">Nama *</label><input id="cust" data-f="cust" maxlength="100" autocomplete="name" value="${esc(f.cust)}">
+    <label for="cust">Nama *</label><input id="cust" data-f="cust" maxlength="100" autocomplete="name" placeholder="Nama lengkap" value="${esc(f.cust)}">
     <label for="wa">No. WhatsApp *</label><input id="wa" data-f="wa" type="tel" inputmode="tel" maxlength="20" placeholder="08..." autocomplete="tel" value="${esc(f.wa)}">
     <label for="note">Catatan (opsional)</label><textarea id="note" data-f="note" maxlength="150" placeholder="Cth: tolong dipisah baju putih">${esc(f.note)}</textarea>
     <label class="cek"><input type="checkbox" id="rm" ${f.remember ? 'checked' : ''}> Ingat nama, nomor, dan alamat di HP ini</label>
-    <div class="err" id="err"></div></div>
-  <div class="dock"><div class="in">${sumBox()}<button class="btn alt" id="back" type="button">Kembali</button><button class="btn" id="next" type="button">Lanjut</button></div></div>`;
+    <div class="err" id="err"></div></div></div>
+  <div class="dock"><div class="in">${sumBox()}<div class="dock-acts"><button class="btn alt" id="back" type="button">Kembali</button><button class="btn" id="next" type="button">Lanjut</button></div></div></div>`;
 }
 
 function step3() {
   const it = picked();
-  return head(3) + `<div class="card"><h3>Periksa pesanan</h3>
-    ${it.map(i => `<div class="kv"><span>${esc(i.n)} x ${i.q}</span><span>${rp(i.p * i.q)}</span></div>`).join('')}
-    <div class="kv"><b>Perkiraan total</b><b>${rp(total())}</b></div></div>
+  return head(3) + `<div class="step-anim"><div class="card"><h3>Periksa pesanan</h3>
+    ${it.map(i => `<div class="kv"><span>${esc(i.n)} × ${i.q}</span><span class="num">${rp(i.p * i.q)}</span></div>`).join('')}
+    <div class="kv"><b>Perkiraan total</b><b class="num" style="color:var(--pr);font-size:18px">${rp(total())}</b></div></div>
   <div class="card"><h3>Pengambilan</h3>
     <div class="kv"><span class="mu">Cara</span><span>${esc(jadwal())}</span></div>
     ${f.mode === 'jemput' ? `<div class="kv"><span class="mu">Alamat</span><span style="text-align:right;max-width:60%">${esc(f.addr)}</span></div>` : ''}
     <div class="kv"><span class="mu">Nama</span><span>${esc(f.cust)}</span></div>
-    <div class="kv"><span class="mu">WhatsApp</span><span>${esc(f.wa)}</span></div>
+    <div class="kv"><span class="mu">WhatsApp</span><span class="num">${esc(f.wa)}</span></div>
     ${f.note ? `<div class="kv"><span class="mu">Catatan</span><span style="text-align:right;max-width:60%">${esc(f.note)}</span></div>` : ''}
-    <div class="err" id="err"></div></div>
-  <div class="dock"><div class="in">${sumBox()}<button class="btn alt" id="back" type="button">Kembali</button><button class="btn" id="send" type="button">Kirim Pesanan</button></div></div>`;
+    <div class="err" id="err"></div></div></div>
+  <div class="dock"><div class="in">${sumBox()}<div class="dock-acts"><button class="btn alt" id="back" type="button">Kembali</button><button class="btn" id="send" type="button">Kirim Pesanan</button></div></div></div>`;
 }
 
 function invalidView() {
-  return `<div class="card"><h2>Link Tidak Valid</h2>
-    <p class="mu">Link order ini tidak lengkap. Mohon minta link order yang benar dari laundry Anda.</p></div>`;
+  return topBar('Magpie Holdings') + `<div class="card done-card">
+    <h2>Link Tidak Valid</h2>
+    <p class="mu">Link order ini tidak lengkap. Mohon minta link order yang benar dari laundry Anda.</p>
+    <a class="btn alt" href="/lacak" style="margin-top:12px">Lacak Cucian</a>
+  </div>`;
 }
 
 function doneView(no) {
   const lacak = '/lacak?nota=' + encodeURIComponent(no);
-  return `<div class="card">
-    <div class="ok">OK</div>
+  return topBar('Toko ' + STORE) + `<div class="card done-card step-anim">
+    <div class="ok-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
     <h2>Pesanan Terkirim</h2>
-    <p class="mu">Simpan nomor nota ini untuk melacak status cucian:</p>
+    <p class="mu">Simpan nomor nota ini untuk melacak status cucian Anda:</p>
     <div class="nota" id="nn">${esc(no)}</div>
     <button class="btn alt" id="cp" type="button">Salin Nomor Nota</button>
     <a class="btn" href="${esc(lacak)}">Lacak Cucian</a>
-    <p class="mu" style="margin-top:12px">Status berubah dari "Menunggu Konfirmasi" setelah laundry menerima pesanan Anda.</p>
+    <button class="btn alt" id="again" type="button">Buat Pesanan Baru</button>
+    <p class="mu" style="margin:14px 0 0">Status berubah dari "Menunggu Konfirmasi" setelah laundry menerima pesanan Anda.</p>
   </div>`;
 }
 
@@ -125,7 +170,12 @@ function show() {
   app.innerHTML = f.step === 1 ? step1() : f.step === 2 ? step2() : step3();
   window.scrollTo(0, 0);
 }
-function showErr(m) { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; e.scrollIntoView({ block: 'center' }); }
+function showErr(m) {
+  const e = document.getElementById('err');
+  e.textContent = m;
+  e.style.display = 'block';
+  e.scrollIntoView({ block: 'center' });
+}
 
 function validate2() {
   const wa = f.wa.replace(/\D/g, '');
@@ -144,8 +194,7 @@ async function submit() {
   btn.disabled = true; btn.textContent = 'Mengirim...';
 
   const d = new Date();
-  const no = 'WEB-' + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + rnd(5);
-  // Jadwal jemput ikut dicatat di kolom catatan agar terbaca oleh laundry tanpa mengubah struktur data.
+  const no = 'WEB-' + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + rnd(10);
   const note = [jadwal(), f.note.trim()].filter(Boolean).join(' | ').slice(0, 300);
   const order = {
     no, storeId: STORE, cust: f.cust.trim(), wa: f.wa.replace(/\D/g, ''),
@@ -155,13 +204,28 @@ async function submit() {
   };
 
   try {
-    await setDoc(doc(db, 'orders', no), order);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'orders', no), order);
+    batch.set(doc(db, 'lacak', no), { no, storeId: STORE, cust: order.cust.split(/\s+/)[0].slice(0, 40), st: order.st, date: order.date, shopName: '', items: order.items, total: order.total });
+    await batch.commit();
     keep('cs_me', f.remember ? { cust: f.cust, wa: f.wa, addr: f.addr } : null);
     keep('cs_recent', [no, ...(load('cs_recent') || [])].slice(0, 3));
     app.innerHTML = doneView(no);
-    document.getElementById('cp').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(no); document.getElementById('cp').textContent = 'Tersalin'; }
-      catch (e) { document.getElementById('cp').textContent = 'Salin manual: ' + no; }
+    document.getElementById('cp').addEventListener('click', async e => {
+      const b = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(no);
+        b.textContent = 'Nomor nota tersalin!';
+        clearTimeout(b._t);
+        b._t = setTimeout(() => { b.textContent = 'Salin Nomor Nota'; }, 2400);
+      } catch {
+        b.textContent = 'Salin manual: ' + no;
+      }
+    });
+    document.getElementById('again').addEventListener('click', () => {
+      Object.keys(cart).forEach(k => delete cart[k]);
+      f.step = 1; f.note = '';
+      show();
     });
     window.scrollTo(0, 0);
   } catch (e) {
@@ -172,6 +236,19 @@ async function submit() {
     busy = false;
   }
 }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-theme-toggle]');
+  if (!t) return;
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+  document.querySelectorAll('[data-theme-toggle]').forEach(b => {
+    b.innerHTML = themeIcon();
+    b.title = isDark() ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+    b.setAttribute('aria-label', b.title);
+  });
+});
 
 if (!STORE_OK) {
   app.innerHTML = invalidView();
@@ -191,6 +268,8 @@ if (!STORE_OK) {
       const i = +b.dataset.i;
       cart[i] = Math.min(99, Math.max(0, (cart[i] || 0) + (+b.dataset.d)));
       document.getElementById('q' + i).textContent = cart[i];
+      const row = document.getElementById('svc' + i);
+      if (row) row.classList.toggle('sel', cart[i] > 0);
       document.getElementById('tot').textContent = rp(total());
       document.getElementById('sum').innerHTML = mini();
       return;
