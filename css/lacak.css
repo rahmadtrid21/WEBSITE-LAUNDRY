@@ -1,0 +1,15 @@
+body{padding:16px 12px}
+.card{max-width:520px;margin:0 auto;padding:20px}
+#nota{height:58px;text-transform:uppercase;font-size:clamp(14px,4.4vw,19px);border:2px solid var(--tx);margin-top:4px}
+button{width:100%;min-height:50px;margin-top:8px;background:var(--pr);color:var(--on)}
+#result{display:none;margin-top:20px;padding-top:16px;border-top:2px solid var(--tx)}
+.timeline{margin-top:14px}
+.tl-item{position:relative;display:flex;gap:12px;align-items:center;min-height:52px;color:var(--mu)}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:10px;top:37px;height:30px;width:4px;background:var(--br)}
+.tl-dot{width:24px;height:24px;border:3px solid var(--br);border-radius:4px;flex:none}
+.tl-item.done{color:var(--tx)}.tl-item.done .tl-dot{background:var(--ok);border-color:var(--ok)}.tl-item.done::after{background:var(--ok)!important}
+.tl-item.active{color:var(--am);font:700 19px var(--fh)}.tl-item.active .tl-dot{border:7px solid var(--am)}
+.tl-item.active:last-child{color:var(--ok)}.tl-item.active:last-child .tl-dot{border-color:var(--ok)}
+#error,#empty{margin-top:16px;padding:12px;border:1px dashed var(--br);border-radius:var(--r)}
+#error{display:none;border:1px solid var(--rd);color:var(--rd)}
+.card:has(#result[style*=block]) #empty,.card:has(#error[style*=block]) #empty{display:none}

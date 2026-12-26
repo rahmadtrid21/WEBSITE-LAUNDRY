@@ -1,0 +1,31 @@
+#app{max-width:720px;margin:0 auto;padding:12px 12px calc(84px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top div{flex:1;min-width:0;font-weight:700}.top small{display:block;color:var(--mu);font:12px var(--fm)}
+.top i,.logo i{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r);background:var(--pr);color:var(--on);font:700 20px var(--fh)}
+.au{max-width:440px;margin:0 auto}.logo{margin:24px 0 16px}.logo b{display:block;font:700 24px var(--fh);margin-top:8px}
+.lead{color:var(--mu)}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.steps{list-style:none;padding:0}.steps li{padding:10px 0;border-top:1px solid var(--br)}.steps b{display:block}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1;background:none;color:var(--mu);border-color:var(--br)}.tabs .on{background:var(--tx);color:var(--card)}
+.b{width:100%;margin-top:12px}.sm{min-height:36px;padding:6px 10px;font-size:13px;width:auto;margin:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--mu)}
+.stat b{display:block;font:600 22px var(--fm)}
+.big{font:600 clamp(28px,8vw,38px) var(--fm);margin:4px 0 10px;overflow-wrap:anywhere}.neg{color:var(--rd)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.quick>:first-child{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--br)}.row:last-child{border:0}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border:1px solid currentColor;border-radius:3px;color:var(--pr)}
+.hint{background:var(--soft);border-left:3px solid var(--pr);padding:10px;margin-top:12px;font-size:13px}
+.cd{display:inline-block;margin-top:10px;font-size:13px;color:var(--am)}
+.bars{display:flex;gap:8px;height:120px}.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.col small{font:11px var(--fm);color:var(--mu)}.bar{width:100%;background:var(--br)}.bar.now{background:var(--pr)}.bar.neg{background:var(--rd)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--br);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}.nav>div{display:flex;overflow-x:auto}
+.nav button{flex:1;min-width:52px;padding:8px 2px;background:none;color:var(--mu);font-size:11px;border-radius:0}.nav button>span:first-child{display:flex;justify-content:center}.nav .on{color:var(--pr);background:var(--soft)}
+.ov{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.mb{background:var(--card);width:100%;max-width:520px;max-height:80vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--pr)}.mb a{text-decoration:none}
+#toast{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:30;width:max-content;max-width:92%;padding:10px 14px;background:var(--tx);color:var(--card);border-radius:var(--r)}
+@media(min-width:900px){
+#app{max-width:1100px;padding:24px}#app.in{margin-left:220px}
+.nav{top:0;right:auto;width:220px;border:0;border-right:1px solid var(--br);padding:70px 8px}.nav>div{flex-direction:column;gap:2px}
+.nav button{flex:none;display:flex;align-items:center;gap:10px;font-size:14px;padding:10px 12px}
+.nav::before{content:'Magpie Holdings';position:absolute;top:24px;left:20px;font:700 19px var(--fh)}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}.dash .quick,.dash>.card:last-child{grid-column:1/-1}
+.kg{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:start}.kc{position:sticky;top:12px}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.ov{justify-content:flex-end;align-items:stretch;background:#0003}.mb{max-width:420px;max-height:none;border-top:0;border-left:3px solid var(--pr)}}

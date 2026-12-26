@@ -12,7 +12,7 @@
 
 <div class="card">
   <h2>Lacak Cucian</h2>
-  <p class="mu">Masukkan Nomor Nota yang tertera pada struk Anda.</p>
+  <label for="nota">Nomor nota di struk Anda</label>
   
   <input type="text" id="nota" placeholder="Cth: TRX-261204-001-AB3XK9PQ" onkeydown="if(event.key==='Enter')lacak()">
   <button class="btn" onclick="lacak()">Cek Status</button>
@@ -27,7 +27,8 @@
     <p style="margin:14px 0 0;font-size:11px;color:var(--mu);text-align:center">Status diperbarui otomatis.</p>
   </div>
   
-  <div id="error" style="color:#e11d48; text-align:center; margin-top:16px; font-weight:bold; font-size:13px; display:none;">Nota tidak ditemukan. Periksa kembali.</div>
+  <div id="error" role="alert"><b>Nota tidak ditemukan.</b><br>Cocokkan setiap huruf dan angka dengan struk. Jika masih gagal, hubungi laundry Anda.</div>
+  <div id="empty" class="mu">Contoh: TRX-261204-001-AB3XK9PQ. Pesanan online diawali WEB-.</div>
 </div>
 
 <script type="module" src="/js/lacak.js"></script>
